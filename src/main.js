@@ -5225,6 +5225,11 @@ if (user) {
         senhaDoUsuario = sessionStorage.getItem("temp_key") || "";
     }
 
+    if (!modoDemoOnboarding && !senhaDoUsuario) {
+        await signOut(auth);
+        return;
+    }
+
     const demoSalvo = modoDemoOnboarding ? sessionStorage.getItem(DEMO_ONBOARDING_KEY) : null;
     const snap = modoDemoOnboarding
         ? { exists: () => Boolean(demoSalvo), data: () => JSON.parse(demoSalvo) }
@@ -5232,8 +5237,6 @@ if (user) {
     if (snap.exists()) {
         try {
             // Comentario removido por encoding corrompido.
-            if (!modoDemoOnboarding && !senhaDoUsuario) throw new Error("Senha ausente");
-
             const res = modoDemoOnboarding ? snap.data() : await decryptData(snap.data(), senhaDoUsuario);
 
             // Comentario removido por encoding corrompido.

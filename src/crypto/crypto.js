@@ -1,6 +1,15 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+function bytesToBase64(bytes) {
+  const chunks = [];
+  const chunkSize = 8192;
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    chunks.push(String.fromCharCode(...bytes.subarray(index, index + chunkSize)));
+  }
+  return btoa(chunks.join(""));
+}
+
 export async function encryptData(obj, senha) {
   const dadosBytes = encoder.encode(JSON.stringify(obj));
   const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(senha), "PBKDF2", false, ["deriveKey"]);
@@ -15,9 +24,9 @@ export async function encryptData(obj, senha) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, dadosBytes);
   return {
-    encrypted: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
-    iv: btoa(String.fromCharCode(...iv)),
-    salt: btoa(String.fromCharCode(...salt))
+    encrypted: bytesToBase64(new Uint8Array(encrypted)),
+    iv: bytesToBase64(iv),
+    salt: bytesToBase64(salt)
   };
 }
 
